@@ -25,3 +25,4 @@ export function formatRupiah(amount, isPrivacy = false, withSign = false) {
 }
 
 export * from "./date";
+export * from "./error";

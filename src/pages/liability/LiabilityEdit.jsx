@@ -3,6 +3,7 @@ import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "src/pkg/api";
+import { handleFormError } from "src/pkg/helper";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import LiabilityForm from "src/components/modules/liability/LiabilityForm";
 
@@ -29,12 +30,7 @@ export default function LiabilityEdit() {
         navigate("/liabilities");
       }
     } catch (err) {
-      const apiMessage =
-        err?.response?.data?.message ||
-        err?.message ||
-        "Something went wrong. Please try again.";
-
-      message.error(apiMessage);
+      handleFormError(err, form, message);
     } finally {
       setIsSubmit(false);
     }
