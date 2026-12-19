@@ -36,7 +36,7 @@ export default function TransactionForm({
   const [selectAssetOpen, setSelectAssetOpen] = useState(false);
   const [selectLiabilityOpen, setSelectLiabilityOpen] = useState(false);
 
-  const [cashflowType, setCashflowType] = useState("income"); // "income" | "expense"
+  const [cashflowType, setCashflowType] = useState("expense"); // "income" | "expense"
   const [linkType, setLinkType] = useState("none"); // "none" | "asset" | "liability"
 
   const selectedAssetId = Form.useWatch("asset_id", form);
@@ -140,7 +140,7 @@ export default function TransactionForm({
     if (open) {
       form.resetFields();
       setLinkType("none");
-      setCashflowType("income");
+      setCashflowType("expense");
       setOriginalTx(null);
       fetchDropdowns();
 
@@ -169,7 +169,7 @@ export default function TransactionForm({
           detectedLinkType = "liability";
         }
         setLinkType(detectedLinkType);
-        setCashflowType(data.category_type || "income");
+        setCashflowType(data.category_type || "expense");
 
         form.setFieldsValue({
           transaction_date: dayjs(data.transaction_date),
