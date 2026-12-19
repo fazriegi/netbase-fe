@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import AssetForm from "src/components/modules/assets/AssetForm";
 import api from "src/pkg/api";
+import { handleFormError } from "src/pkg/helper";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 
 export default function AssetEdit() {
@@ -29,12 +30,7 @@ export default function AssetEdit() {
         navigate("/assets");
       }
     } catch (err) {
-      const apiMessage =
-        err?.response?.data?.message ||
-        err?.message ||
-        "Something went wrong. Please try again.";
-
-      message.error(apiMessage);
+      handleFormError(err, form, message);
     } finally {
       setIsSubmit(false);
     }

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LiabilityForm from "src/components/modules/liability/LiabilityForm";
 import api from "src/pkg/api";
+import { handleFormError } from "src/pkg/helper";
 
 export default function LiabilityAdd() {
   const [form] = Form.useForm();
@@ -24,12 +25,7 @@ export default function LiabilityAdd() {
         navigate("/liabilities");
       }
     } catch (err) {
-      const apiMessage =
-        err?.response?.data?.message ||
-        err?.message ||
-        "Something went wrong. Please try again.";
-
-      message.error(apiMessage);
+      handleFormError(err, form, message);
     } finally {
       setIsSubmit(false);
     }

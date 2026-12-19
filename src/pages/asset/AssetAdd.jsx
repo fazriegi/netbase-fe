@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AssetForm from "src/components/modules/assets/AssetForm";
 import api from "src/pkg/api";
+import { handleFormError } from "src/pkg/helper";
 
 export default function AssetAdd() {
   const [form] = Form.useForm();
@@ -24,12 +25,7 @@ export default function AssetAdd() {
         navigate("/assets");
       }
     } catch (err) {
-      const apiMessage =
-        err?.response?.data?.message ||
-        err?.message ||
-        "Something went wrong. Please try again.";
-
-      message.error(apiMessage);
+      handleFormError(err, form, message);
     } finally {
       setIsSubmit(false);
     }

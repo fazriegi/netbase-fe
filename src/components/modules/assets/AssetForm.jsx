@@ -29,6 +29,9 @@ export default function AssetForm({
   const isMobile = screens.md === false;
 
   const formCategoryType = Form.useWatch("category_type", form);
+  const formSupportsTicker = Form.useWatch("supports_ticker", form);
+  const formTickerSymbol = Form.useWatch(["details", "ticker_symbol"], form);
+  const showTickerField = Boolean(formSupportsTicker) || Boolean(formTickerSymbol);
 
   const handleFinish = (values) => {
     let details = values.details || {};
@@ -45,7 +48,7 @@ export default function AssetForm({
     } else if (formCategoryType === "investment") {
       details = {
         platform_name: details.platform_name || "",
-        ticker_symbol: details.ticker_symbol || "",
+        ticker_symbol: showTickerField ? details.ticker_symbol || "" : "",
         average_price: details.average_price !== undefined && details.average_price !== null
           ? Number(details.average_price)
           : 0,
@@ -127,12 +130,19 @@ export default function AssetForm({
                     selectValue="name"
                     disabled={type === "edit"}
                     onChange={(_, opt) => {
-                      form.setFieldsValue({ category_type: opt.base_type });
+                      form.setFieldsValue({
+                        category_type: opt.base_type,
+                        supports_ticker: Boolean(opt.supports_ticker),
+                      });
                     }}
                   />
                 </Form.Item>
 
                 <Form.Item name="category_type" hidden>
+                  <Input />
+                </Form.Item>
+
+                <Form.Item name="supports_ticker" hidden>
                   <Input />
                 </Form.Item>
 
@@ -231,13 +241,15 @@ export default function AssetForm({
                       <Input placeholder="e.g. Robinhood, Interactive Brokers, Binance" />
                     </Form.Item>
 
-                    <Form.Item
-                      label="Ticker / Symbol"
-                      name={["details", "ticker_symbol"]}
-                      rules={[{ required: true, message: "Please enter ticker symbol" }]}
-                    >
-                      <Input placeholder="e.g. AAPL, BTC, SPY" />
-                    </Form.Item>
+                    {showTickerField && (
+                      <Form.Item
+                        label="Ticker / Symbol"
+                        name={["details", "ticker_symbol"]}
+                        rules={[{ required: Boolean(formSupportsTicker), message: "Please enter ticker symbol" }]}
+                      >
+                        <Input placeholder="e.g. AAPL, BTC, SPY" />
+                      </Form.Item>
+                    )}
 
                     <Form.Item
                       label="Average Price"

@@ -13,7 +13,7 @@ import {
 import { SaveOutlined } from "@ant-design/icons";
 import InputNumeric from "src/components/input/InputNumeric";
 import api from "src/pkg/api";
-import { formatRupiah } from "src/pkg/helper";
+import { formatRupiah, handleFormError } from "src/pkg/helper";
 import dayjs from "dayjs";
 
 export default function TransactionForm({
@@ -245,9 +245,7 @@ export default function TransactionForm({
       onSuccess();
       onClose();
     } catch (err) {
-      message.error(
-        err.response?.data?.message || "Failed to save transaction",
-      );
+      handleFormError(err, form, message);
     } finally {
       setSubmitting(false);
     }
