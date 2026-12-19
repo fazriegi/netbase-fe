@@ -1,7 +1,7 @@
 # ==========================================
 # BUILDER STAGE
 # ==========================================
-FROM node:22-alpine AS builder
+FROM node:26.15.1-alpine AS builder
 
 WORKDIR /app
 
