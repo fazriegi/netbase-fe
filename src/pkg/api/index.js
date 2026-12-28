@@ -7,18 +7,38 @@ const api = axios.create({
   withCredentials: true,
 });
 
+let refreshPromise = null;
+
+const refreshAccessToken = () => {
+  if (!refreshPromise) {
+    refreshPromise = api.post("/v1/refresh_token").finally(() => {
+      refreshPromise = null;
+    });
+  }
+
+  return refreshPromise;
+};
+
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
     const originalRequest = error.config;
+    if (!originalRequest) {
+      return Promise.reject(error);
+    }
 
+    const requestUrl = originalRequest.url || "";
     const apiStatus = error?.response?.data?.status || "";
     const apiMessage = error?.response?.data?.message || "";
     const isUnauthorized =
       error?.response?.status === 401 || apiStatus.includes("Unauthorized");
 
-    if (originalRequest.url.includes("/v1/refresh_token")) {
+    if (requestUrl.includes("/v1/refresh_token")) {
       handleLogout();
+      return Promise.reject(error);
+    }
+
+    if (requestUrl.includes("/v1/logout")) {
       return Promise.reject(error);
     }
 
@@ -30,15 +50,10 @@ api.interceptors.response.use(
     if (isUnauthorized && isTokenExpired && !originalRequest._retry) {
       originalRequest._retry = true;
 
-      try {
-        await api.post("/v1/refresh_token");
+      await refreshAccessToken();
 
-        // ulangi request asli yang tadi gagal
-        return api(originalRequest);
-      } catch (err) {
-        handleLogout();
-        return Promise.reject(err);
-      }
+      // ulangi request asli yang tadi gagal
+      return api(originalRequest);
     }
 
     return Promise.reject(error);
